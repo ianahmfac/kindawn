@@ -1,0 +1,34 @@
+{
+  "app": {
+    "name": "Kindawn",
+    "tagline": "A quiet companion for the early years."
+  },
+  "common": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Loading...",
+    "offline": "Offline",
+    "undo": "Undo",
+    "close": "Close"
+  },
+  "tabs": {
+    "today": "Today",
+    "growth": "Growth",
+    "firsts": "Firsts",
+    "more": "More"
+  },
+  "theme": {
+    "system": "Follow system",
+    "day": "Light",
+    "dark": "Dark",
+    "night": "Night"
+  },
+  "foundation": {
+    "badge": "Foundation stage",
+    "title": "Kindawn foundation",
+    "body": "The app is being prepared. Daily logs, the family space, and reminders will arrive in stages."
+  }
+}

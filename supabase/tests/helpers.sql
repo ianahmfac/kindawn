@@ -1,0 +1,4 @@
+-- Shared pgTAP helpers for Kindawn database tests.
+-- Loaded explicitly by test files (for example with \ir helpers.sql) once
+-- the first RLS policies and RPCs arrive in tasks T014-T015.
+-- pgTAP is enabled by the local Supabase test runner.

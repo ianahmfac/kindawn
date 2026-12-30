@@ -1,0 +1,34 @@
+{
+  "app": {
+    "name": "Kindawn",
+    "tagline": "Pendamping tenang untuk tahun-tahun pertama."
+  },
+  "common": {
+    "continue": "Lanjutkan",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "back": "Kembali",
+    "retry": "Coba lagi",
+    "loading": "Memuat...",
+    "offline": "Offline",
+    "undo": "Urungkan",
+    "close": "Tutup"
+  },
+  "tabs": {
+    "today": "Hari Ini",
+    "growth": "Tumbuh",
+    "firsts": "Momen",
+    "more": "Lainnya"
+  },
+  "theme": {
+    "system": "Ikuti sistem",
+    "day": "Terang",
+    "dark": "Gelap",
+    "night": "Malam"
+  },
+  "foundation": {
+    "badge": "Tahap fondasi",
+    "title": "Fondasi Kindawn",
+    "body": "Aplikasi sedang disiapkan. Pencatatan harian, ruang keluarga, dan pengingat akan hadir bertahap."
+  }
+}
