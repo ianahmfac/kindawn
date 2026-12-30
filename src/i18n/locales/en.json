@@ -12,7 +12,11 @@
     "loading": "Loading...",
     "offline": "Offline",
     "undo": "Undo",
-    "close": "Close"
+    "close": "Close",
+    "decrease": "decrease",
+    "increase": "increase",
+    "selected": "Selected",
+    "next": "Next"
   },
   "tabs": {
     "today": "Today",
@@ -26,9 +30,140 @@
     "dark": "Dark",
     "night": "Night"
   },
-  "foundation": {
-    "badge": "Foundation stage",
-    "title": "Kindawn foundation",
-    "body": "The app is being prepared. Daily logs, the family space, and reminders will arrive in stages."
+  "sync": {
+    "offline": "Offline. Changes are saved on this device.",
+    "syncing": "Syncing...",
+    "synced": "Synced",
+    "pending": "{{count}} changes are waiting for a connection.",
+    "failed": "Some changes have not been sent yet. Try again."
+  },
+  "auth": {
+    "title": "Sign in to Kindawn",
+    "subtitle": "Family records stay on this device and sync to your family space.",
+    "apple": "Continue with Apple",
+    "google": "Continue with Google",
+    "orEmail": "Or use an email code",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Send code",
+    "sendingCode": "Sending code...",
+    "verifyTitle": "Enter your email code",
+    "verifySubtitle": "We sent a 6-digit code to {{email}}.",
+    "codeLabel": "6-digit code",
+    "codePlaceholder": "000000",
+    "verify": "Sign in",
+    "verifying": "Checking code...",
+    "resend": "Send code again",
+    "changeEmail": "Change email",
+    "codeResent": "A new code has been sent.",
+    "unavailableTitle": "Server is not configured",
+    "unavailableBody": "Supabase configuration is incomplete in this build.",
+    "errors": {
+      "missing_supabase_config": "Server configuration is incomplete in this build.",
+      "cancelled": "Sign-in was cancelled.",
+      "invalid_email": "That email address does not look right.",
+      "invalid_code": "The code does not match or has expired.",
+      "rate_limited": "Too many attempts. Wait a moment and try again.",
+      "network": "No connection. Check your network and try again.",
+      "provider_unavailable": "This sign-in method is not available on this device.",
+      "missing_identity_token": "The sign-in token was not received. Try again.",
+      "unknown": "Sign-in did not complete. Try again."
+    }
+  },
+  "onboarding": {
+    "step": "Step {{current}} of {{total}}",
+    "profile": {
+      "title": "Nice to meet you",
+      "subtitle": "This name appears on family records next to other members.",
+      "nameLabel": "Your display name",
+      "namePlaceholder": "Example: Siti",
+      "adultLabel": "I am 18 years old or older",
+      "next": "Continue to create a family space",
+      "saving": "Saving name..."
+    },
+    "space": {
+      "title": "Create a family space",
+      "subtitle": "One space for you and everyone who helps care for your little one.",
+      "nameLabel": "Family space name",
+      "namePlaceholder": "Example: Our Home",
+      "submit": "Create family space",
+      "submitting": "Creating space...",
+      "fallbackName": "Family space"
+    },
+    "child": {
+      "title": "Child profile",
+      "subtitle": "This is used for age, reminders, and growth curves.",
+      "nameLabel": "Child's name",
+      "namePlaceholder": "Example: Alya",
+      "birthLabel": "Date of birth",
+      "birthPlaceholder": "YYYY-MM-DD",
+      "birthHelper": "Use year-month-day, for example 2026-05-20.",
+      "dueLabel": "Estimated due date",
+      "duePlaceholder": "YYYY-MM-DD (optional)",
+      "dueHelper": "Optional. Used for corrected age on Firsts.",
+      "sexLabel": "Sex for the WHO growth charts",
+      "male": "Male",
+      "female": "Female",
+      "sexHelper": "For WHO growth curves, not a label for the child's identity.",
+      "timezoneLabel": "Time zone",
+      "timezoneHelper": "Uses the device time zone: {{timezone}}",
+      "submit": "Save child profile",
+      "submitting": "Saving child profile..."
+    },
+    "ready": {
+      "title": "All set",
+      "subtitle": "Your family space and child profile are saved on this device.",
+      "summary": "{{child}} is ready to track in {{space}}.",
+      "start": "Start tracking",
+      "starting": "Preparing Today..."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "too_long": "This is too long.",
+      "invalid_date": "Use the YYYY-MM-DD format.",
+      "birth_date_future": "Date of birth cannot be in the future.",
+      "due_date_range": "The due date must be 21 days before to 140 days after the birth date.",
+      "invalid_timezone": "That time zone is not recognized.",
+      "adult_required": "Confirm that you are 18 years old or older.",
+      "save_profile_failed": "The name was not saved. Try again.",
+      "create_space_failed": "The family space was not created. Try again.",
+      "create_child_failed": "The child profile was not saved. Try again.",
+      "offline": "No connection. Connect to create a family space.",
+      "missing_space": "No family space selected. Start again from the previous step.",
+      "unknown": "That did not work yet. Try again."
+    }
+  },
+  "childSwitcher": {
+    "title": "Choose a child",
+    "current": "Active child: {{name}}",
+    "switchFrom": "Switch child from {{name}}",
+    "hint": "Opens the children in this family space.",
+    "change": "Switch",
+    "select": "Choose {{name}}"
+  },
+  "today": {
+    "title": "Today",
+    "subtitle": "Daily care notes for your little one.",
+    "emptyTitle": "No notes yet today",
+    "emptyBody": "Nursing, bottle, diaper, and sleep logging will arrive in the next stage."
+  },
+  "growth": {
+    "title": "Growth",
+    "subtitle": "Weight, length, and head circumference over time.",
+    "emptyTitle": "No measurements yet",
+    "emptyBody": "WHO growth charts and measurement notes will arrive in the next stage."
+  },
+  "firsts": {
+    "title": "Firsts",
+    "subtitle": "Milestones that matter to your family.",
+    "emptyTitle": "No moments recorded yet",
+    "emptyBody": "The family milestone list and photos will arrive in the next stage."
+  },
+  "more": {
+    "title": "More",
+    "subtitle": "Quiet settings for your family.",
+    "appearanceTitle": "Appearance",
+    "parentsTitle": "For Parents",
+    "parentsBody": "This section is reserved for information and support for parents."
   }
 }

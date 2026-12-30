@@ -108,7 +108,7 @@ App and native:
 - `expo`, `expo-router`, `expo-dev-client`, `react`, `react-native`, `typescript`
 - `@powersync/react-native`, `@powersync/react`, `@op-engineering/op-sqlite`, `@powersync/drizzle-driver`, `drizzle-orm`
 - `@supabase/supabase-js`
-- `expo-apple-authentication`, `@react-native-google-signin/google-signin`, `expo-secure-store`, `expo-crypto`
+- `expo-apple-authentication`, `@react-native-google-signin/google-signin`, `expo-secure-store`, `expo-crypto`, `react-native-url-polyfill`
 - No `expo-tracking-transparency` / ATT prompt in v1: ads are non-personalized and no cross-app tracking is intended. Revisit only if legal or Google configuration requires it, and amend the contract first.
 - `expo-notifications`, `expo-task-manager`, `expo-background-task`
 - `react-native-google-mobile-ads` (AdMob + UMP; Expo config plugin in `app.config.ts`; development builds only; test IDs in dev/preview)

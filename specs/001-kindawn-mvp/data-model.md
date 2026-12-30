@@ -385,14 +385,14 @@ bucket_definitions:
   user_profile:
     parameters: SELECT request.user_id() AS user_id
     data:
-      - SELECT * FROM profiles WHERE user_id = bucket.user_id
+      - SELECT user_id AS id, * FROM profiles WHERE user_id::text = bucket.user_id
 
   space:
-    parameters: SELECT space_id FROM space_members WHERE user_id = request.user_id()
+    parameters: SELECT space_id FROM space_members WHERE user_id::text = request.user_id()
     data:
       - SELECT * FROM spaces WHERE id = bucket.space_id
-      - SELECT * FROM space_members WHERE space_id = bucket.space_id
-      - SELECT * FROM profiles WHERE user_id IN (SELECT user_id FROM space_members WHERE space_id = bucket.space_id)
+      - SELECT space_id::text || '.' || user_id::text AS id, * FROM space_members WHERE space_id = bucket.space_id
+      - SELECT user_id AS id, * FROM profiles WHERE user_id IN (SELECT user_id FROM space_members WHERE space_id = bucket.space_id)
       - SELECT * FROM children WHERE space_id = bucket.space_id
       - SELECT * FROM feedings WHERE space_id = bucket.space_id
       - SELECT * FROM pump_sessions WHERE space_id = bucket.space_id
@@ -403,9 +403,11 @@ bucket_definitions:
       - SELECT * FROM milk_items WHERE space_id = bucket.space_id
 ```
 
+- PowerSync requires a text `id` column on every synced table. `profiles` and `space_members` keep their Postgres primary keys (`user_id`, and `(space_id, user_id)`) and expose a synthetic local `id` through the aliases above. The uploader maps `profiles` writes back to `user_id`; `space_members` is read-only on the client.
 - Soft-deleted rows are intentionally included; the client filters them at query time so deletes propagate.
 - `space_invites`, `invite_redemption_attempts`, and all local-only tables are excluded.
 - On membership removal, the next sync no longer returns the space bucket for that user. Client reconciliation via `get_my_space_ids()` is a second line of defense and explicitly wipes local rows, cached photos, and local reminders for lost spaces.
+- The implementation lives in `powersync/sync-config.yaml` and is checked locally by `pnpm powersync:validate` and `tests/contracts/schema-contract.test.ts`.
 
 ## 7. Content Data (Bundled, Not Synced)
 

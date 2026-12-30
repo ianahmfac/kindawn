@@ -2,7 +2,7 @@
 
 **Feature**: `001-kindawn-mvp` | **Plan**: [plan.md](./plan.md)
 
-> Status note (2026-12-30): Phase 1 (T001-T009) is complete. `pnpm install`, `pnpm verify`, `pnpm verify:env`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm expo export` work today. Commands that need backend tooling or native services (`pnpm supabase:start`, `pnpm db:reset`, `pnpm powersync:validate`, `pnpm test:db`, `pnpm test:functions`, `pnpm test:e2e`, `pnpm verify:all`) become runnable as T010 onward lands. Update this file if the scripts change.
+> Status note (2026-12-30): Phase 1 (T001-T009) and Phase 2 (T010-T028) are implemented. `pnpm install`, `pnpm verify`, `pnpm powersync:validate`, `pnpm verify:env`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm expo export` work today. Commands that need a local Supabase/Docker stack or native tooling (`pnpm supabase:start`, `pnpm db:reset`, `pnpm test:db`, `pnpm test:functions`, `pnpm test:e2e`, `pnpm verify:all`) still need Docker/Deno/Maestro installed; on the current machine Docker and Deno are absent, so the pgTAP tests have not been executed yet. Update this file if the scripts change.
 
 ## 1. Prerequisites
 

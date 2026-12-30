@@ -12,7 +12,11 @@
     "loading": "Memuat...",
     "offline": "Offline",
     "undo": "Urungkan",
-    "close": "Tutup"
+    "close": "Tutup",
+    "decrease": "kurangi",
+    "increase": "tambah",
+    "selected": "Dipilih",
+    "next": "Lanjut"
   },
   "tabs": {
     "today": "Hari Ini",
@@ -26,9 +30,140 @@
     "dark": "Gelap",
     "night": "Malam"
   },
-  "foundation": {
-    "badge": "Tahap fondasi",
-    "title": "Fondasi Kindawn",
-    "body": "Aplikasi sedang disiapkan. Pencatatan harian, ruang keluarga, dan pengingat akan hadir bertahap."
+  "sync": {
+    "offline": "Offline. Perubahan tersimpan di perangkat.",
+    "syncing": "Menyinkronkan...",
+    "synced": "Tersinkron",
+    "pending": "{{count}} perubahan menunggu koneksi.",
+    "failed": "Sebagian perubahan belum terkirim. Coba lagi."
+  },
+  "auth": {
+    "title": "Masuk ke Kindawn",
+    "subtitle": "Catatan keluarga tetap di perangkat ini dan tersinkron ke ruang keluarga Anda.",
+    "apple": "Lanjut dengan Apple",
+    "google": "Lanjut dengan Google",
+    "orEmail": "Atau lewat kode email",
+    "emailLabel": "Email",
+    "emailPlaceholder": "nama@contoh.com",
+    "sendCode": "Kirim kode",
+    "sendingCode": "Mengirim kode...",
+    "verifyTitle": "Masukkan kode email",
+    "verifySubtitle": "Kami mengirim 6 digit kode ke {{email}}.",
+    "codeLabel": "Kode 6 digit",
+    "codePlaceholder": "000000",
+    "verify": "Masuk",
+    "verifying": "Memeriksa kode...",
+    "resend": "Kirim ulang kode",
+    "changeEmail": "Ganti email",
+    "codeResent": "Kode baru sudah dikirim.",
+    "unavailableTitle": "Server belum diatur",
+    "unavailableBody": "Konfigurasi Supabase belum lengkap di build ini.",
+    "errors": {
+      "missing_supabase_config": "Konfigurasi server belum lengkap di build ini.",
+      "cancelled": "Masuk dibatalkan.",
+      "invalid_email": "Alamat email belum benar.",
+      "invalid_code": "Kode tidak cocok atau sudah kedaluwarsa.",
+      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "network": "Tidak ada koneksi. Periksa jaringan lalu coba lagi.",
+      "provider_unavailable": "Masuk dengan metode ini belum tersedia di perangkat ini.",
+      "missing_identity_token": "Token masuk tidak diterima. Coba lagi.",
+      "unknown": "Belum berhasil masuk. Coba lagi."
+    }
+  },
+  "onboarding": {
+    "step": "Langkah {{current}} dari {{total}}",
+    "profile": {
+      "title": "Kenalan dulu",
+      "subtitle": "Nama ini tampil di catatan keluarga, bersama nama anggota lain.",
+      "nameLabel": "Nama panggilan Anda",
+      "namePlaceholder": "Contoh: Siti",
+      "adultLabel": "Saya berusia 18 tahun atau lebih",
+      "next": "Lanjut buat ruang keluarga",
+      "saving": "Menyimpan nama..."
+    },
+    "space": {
+      "title": "Buat ruang keluarga",
+      "subtitle": "Satu ruang untuk Anda dan orang yang ikut mengasuh si kecil.",
+      "nameLabel": "Nama ruang keluarga",
+      "namePlaceholder": "Contoh: Rumah Kami",
+      "submit": "Buat ruang keluarga",
+      "submitting": "Membuat ruang...",
+      "fallbackName": "Ruang keluarga"
+    },
+    "child": {
+      "title": "Profil anak",
+      "subtitle": "Data ini dipakai untuk usia, pengingat, dan kurva pertumbuhan.",
+      "nameLabel": "Nama anak",
+      "namePlaceholder": "Contoh: Alya",
+      "birthLabel": "Tanggal lahir",
+      "birthPlaceholder": "YYYY-MM-DD",
+      "birthHelper": "Gunakan format tahun-bulan-tanggal, misalnya 2026-05-20.",
+      "dueLabel": "Perkiraan tanggal lahir",
+      "duePlaceholder": "YYYY-MM-DD (opsional)",
+      "dueHelper": "Opsional. Dipakai untuk usia terkoreksi di Momen.",
+      "sexLabel": "Jenis kelamin untuk kurva pertumbuhan WHO",
+      "male": "Laki-laki",
+      "female": "Perempuan",
+      "sexHelper": "Untuk kurva pertumbuhan WHO, bukan label identitas anak.",
+      "timezoneLabel": "Zona waktu",
+      "timezoneHelper": "Mengikuti zona waktu perangkat: {{timezone}}",
+      "submit": "Simpan profil anak",
+      "submitting": "Menyimpan profil anak..."
+    },
+    "ready": {
+      "title": "Semua siap",
+      "subtitle": "Ruang keluarga dan profil anak sudah tersimpan di perangkat ini.",
+      "summary": "{{child}} siap dicatat di {{space}}.",
+      "start": "Mulai catat",
+      "starting": "Menyiapkan Hari Ini..."
+    },
+    "errors": {
+      "required": "Wajib diisi.",
+      "too_long": "Terlalu panjang.",
+      "invalid_date": "Gunakan format YYYY-MM-DD.",
+      "birth_date_future": "Tanggal lahir tidak boleh di masa depan.",
+      "due_date_range": "Tanggal perkiraan lahir harus 21 hari sebelum sampai 140 hari setelah tanggal lahir.",
+      "invalid_timezone": "Zona waktu tidak dikenali.",
+      "adult_required": "Konfirmasi bahwa Anda berusia 18 tahun atau lebih.",
+      "save_profile_failed": "Nama belum tersimpan. Coba lagi.",
+      "create_space_failed": "Ruang keluarga belum dibuat. Coba lagi.",
+      "create_child_failed": "Profil anak belum tersimpan. Coba lagi.",
+      "offline": "Tidak ada koneksi. Siapkan koneksi untuk membuat ruang keluarga.",
+      "missing_space": "Ruang keluarga belum dipilih. Mulai lagi dari langkah sebelumnya.",
+      "unknown": "Belum berhasil. Coba lagi."
+    }
+  },
+  "childSwitcher": {
+    "title": "Pilih anak",
+    "current": "Anak aktif: {{name}}",
+    "switchFrom": "Ganti anak dari {{name}}",
+    "hint": "Membuka daftar anak di ruang keluarga ini.",
+    "change": "Ganti",
+    "select": "Pilih {{name}}"
+  },
+  "today": {
+    "title": "Hari Ini",
+    "subtitle": "Catatan perawatan harian si kecil.",
+    "emptyTitle": "Belum ada catatan hari ini",
+    "emptyBody": "Pencatatan menyusui, botol, popok, dan tidur akan hadir di tahap berikutnya."
+  },
+  "growth": {
+    "title": "Tumbuh",
+    "subtitle": "Berat, panjang, dan lingkar kepala dari waktu ke waktu.",
+    "emptyTitle": "Belum ada pengukuran",
+    "emptyBody": "Grafik pertumbuhan WHO dan catatan pengukuran akan hadir di tahap berikutnya."
+  },
+  "firsts": {
+    "title": "Momen",
+    "subtitle": "Tonggak perkembangan yang berarti bagi keluarga.",
+    "emptyTitle": "Belum ada momen tercatat",
+    "emptyBody": "Daftar momen dan foto keluarga akan hadir di tahap berikutnya."
+  },
+  "more": {
+    "title": "Lainnya",
+    "subtitle": "Pengaturan tenang untuk keluarga Anda.",
+    "appearanceTitle": "Tampilan",
+    "parentsTitle": "Untuk Orang Tua",
+    "parentsBody": "Bagian ini disiapkan untuk informasi dan dukungan orang tua."
   }
 }

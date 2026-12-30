@@ -4,6 +4,7 @@ const APP_NAME = 'Kindawn';
 const APP_SLUG = 'kindawn';
 const BUNDLE_ID = process.env.EXPO_PUBLIC_APP_BUNDLE_ID ?? 'app.kindawn.mobile';
 const APP_ENV = process.env.EXPO_PUBLIC_APP_ENV ?? 'development';
+const GOOGLE_IOS_URL_SCHEME = process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME?.trim();
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -32,6 +33,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-localization',
+    'expo-secure-store',
+    'expo-apple-authentication',
+    ...(GOOGLE_IOS_URL_SCHEME
+      ? ([
+          ['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }],
+        ] as [string, { iosUrlScheme: string }][])
+      : []),
     [
       'expo-splash-screen',
       {

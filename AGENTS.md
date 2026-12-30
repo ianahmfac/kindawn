@@ -10,7 +10,7 @@ Read these before changing code, in order:
 4. `DESIGN.md` for any user-facing or copy change
 5. `docs/TECH_STACK.md` for chosen libraries and rejected alternatives
 
-Phase 1 (Setup, T001-T009) is implemented: Expo SDK 58 scaffold, tooling, design tokens/themes/fonts, i18n, core helpers, content provenance, diagnostics, and tests. Implementation continues at T010 (Phase 2, Foundational). See `docs/verification/phase1-setup.md` for what was verified and what remains device-only.
+Phase 1 (Setup, T001-T009) and Phase 2 (Foundational, T010-T028) are implemented: Expo SDK 58 scaffold, tooling, design tokens/themes/fonts, i18n, core helpers, content provenance, diagnostics, Supabase migrations/RLS/RPC/Storage, PowerSync sync config, Drizzle schemas, uploader, auth/onboarding routes, tab shell, design primitives, and tests. Implementation continues at T029 (US1 daily care domain logic). See `docs/verification/phase1-setup.md` and `docs/verification/phase2-foundational.md` for what was verified and what remains device-only or database-run-only (pgTAP tests still need a machine with Docker/Supabase running).
 
 ## 1. Non-Negotiable Rules
 

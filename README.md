@@ -8,9 +8,9 @@ Kindawn is a local-first React Native companion for parents raising a child from
 
 ## Current Status
 
-Planning is complete for the baseline feature, `specs/001-kindawn-mvp/`. **Phase 1 (Setup, T001-T009) is implemented**: the Expo SDK 58 app is scaffolded with local tooling, design tokens/themes and bundled fonts, i18n, core helpers, content provenance, and privacy-safe diagnostics. `pnpm verify` passes (10 suites, 46 tests) and an iOS bundle export succeeds; see `docs/verification/phase1-setup.md`. Implementation continues at T010 (Phase 2, Foundational).
+Planning is complete for the baseline feature, `specs/001-kindawn-mvp/`. **Phase 1 (Setup, T001-T009) and Phase 2 (Foundational, T010-T028) are implemented**: the Expo SDK 58 app includes Supabase auth/onboarding routes, the tab shell with honest empty states, shared design primitives, Postgres migrations with RLS/RPC/Storage policies, PowerSync sync rules, Drizzle synced and local-only schemas, the sequential uploader, sync lifecycle, and test fixtures. `pnpm verify` passes (24 suites, 116 tests plus sync-config validation) and an iOS bundle export succeeds; see `docs/verification/phase1-setup.md` and `docs/verification/phase2-foundational.md`. Implementation continues at T029 (US1 daily care domain logic).
 
-No native simulator/device run or EAS build has been performed yet. Supabase, PowerSync, notifications, AdMob, and billing are not installed yet; they arrive in the phases that need them.
+The pgTAP files for RLS and `create_space` are written but not executed yet because Docker/Postgres is unavailable on the current machine (`pnpm test:db` will run them once local Supabase can start). No native simulator/device run or EAS build has been performed yet. Notifications, AdMob, photo processing, and billing are not installed yet; they arrive in the phases that need them.
 
 Owner decisions recorded on 2026-12-29:
 
@@ -89,4 +89,4 @@ Working rules:
 1. Review `specs/001-kindawn-mvp/spec.md`, `DESIGN.md`, `docs/MONETIZATION.md`, and the remaining open questions in `docs/PRODUCT_IDEAS.md`.
 2. Run trademark, domain, and store-name clearance for Kindawn; start recruiting a qualified Indonesian health-content reviewer.
 3. Run `/speckit.analyze` to check cross-artifact consistency.
-4. Continue `/speckit.implement` at T010: backend migrations, RLS, PowerSync sync config, local Drizzle schema, auth, and onboarding.
+4. Continue `/speckit.implement` at T029: US1 daily care domain tests and offline logging UI.

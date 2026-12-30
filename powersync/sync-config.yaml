@@ -1,0 +1,24 @@
+# PowerSync sync rules for Kindawn.
+# See specs/001-kindawn-mvp/data-model.md section 6.
+# PowerSync requires a text id column on every synced table. profiles and space_members
+# keep their Postgres primary keys and expose a synthetic id in these queries.
+bucket_definitions:
+  user_profile:
+    parameters: SELECT request.user_id() AS user_id
+    data:
+      - SELECT user_id AS id, * FROM profiles WHERE user_id::text = bucket.user_id
+
+  space:
+    parameters: SELECT space_id FROM space_members WHERE user_id::text = request.user_id()
+    data:
+      - SELECT * FROM spaces WHERE id = bucket.space_id
+      - SELECT space_id::text || '.' || user_id::text AS id, * FROM space_members WHERE space_id = bucket.space_id
+      - SELECT user_id AS id, * FROM profiles WHERE user_id IN (SELECT user_id FROM space_members WHERE space_id = bucket.space_id)
+      - SELECT * FROM children WHERE space_id = bucket.space_id
+      - SELECT * FROM feedings WHERE space_id = bucket.space_id
+      - SELECT * FROM pump_sessions WHERE space_id = bucket.space_id
+      - SELECT * FROM diaper_changes WHERE space_id = bucket.space_id
+      - SELECT * FROM sleep_sessions WHERE space_id = bucket.space_id
+      - SELECT * FROM growth_measurements WHERE space_id = bucket.space_id
+      - SELECT * FROM milestone_achievements WHERE space_id = bucket.space_id
+      - SELECT * FROM milk_items WHERE space_id = bucket.space_id
