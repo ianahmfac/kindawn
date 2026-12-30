@@ -145,7 +145,9 @@
     "title": "Today",
     "subtitle": "Daily care notes for your little one.",
     "emptyTitle": "No notes yet today",
-    "emptyBody": "Nursing, bottle, diaper, and sleep logging will arrive in the next stage."
+    "emptyBody": "Start with a bottle, nursing, pumping, a diaper, or sleep.",
+    "loadErrorTitle": "Notes cannot be read yet",
+    "loadErrorBody": "Local data is not ready. Try loading again."
   },
   "growth": {
     "title": "Growth",
@@ -165,5 +167,46 @@
     "appearanceTitle": "Appearance",
     "parentsTitle": "For Parents",
     "parentsBody": "This section is reserved for information and support for parents."
+  },
+  "care": {
+    "notYet": "None yet",
+    "bottle": "Bottle",
+    "nursing": "Nursing",
+    "pump": "Pumping",
+    "diaper": "Diaper",
+    "sleep": "Sleep",
+    "method": {
+      "nursing": "Nursing",
+      "bottle_breast": "Breast-milk bottle",
+      "bottle_formula": "Formula bottle"
+    },
+    "diaperKind": {
+      "wet": "Wet",
+      "dirty": "Dirty",
+      "mixed": "Mixed"
+    },
+    "summary": {
+      "feeding": "Latest feeding",
+      "pump": "Latest pumping",
+      "diaper": "Latest diaper",
+      "sleep": "Latest sleep"
+    },
+    "quickActionsTitle": "Quick log",
+    "quick": {
+      "bottle": "Bottle",
+      "nursing": "Nursing",
+      "pump": "Pumping",
+      "diaper": "Diaper",
+      "sleep": "Sleep"
+    },
+    "timelineTitle": "Today timeline",
+    "todayLabel": "Today",
+    "sleepActive": "Sleeping now",
+    "sleepOngoing": "Still ongoing",
+    "activeSleepBanner": "Sleeping since {{time}}, {{duration}}",
+    "activeSleepDetail": "Since {{time}} · {{duration}}",
+    "byAuthor": "by {{name}}",
+    "departedMember": "Member who left",
+    "unknownMember": "Member"
   }
 }

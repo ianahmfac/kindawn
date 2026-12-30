@@ -1,4 +1,4 @@
-import { TodayScreen } from '@/features/today/TodayScreen';
+import { TodayScreen } from '@/features/care/TodayScreen';
 
 export default function TodayRoute() {
   return <TodayScreen />;

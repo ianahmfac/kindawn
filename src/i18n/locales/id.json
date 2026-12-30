@@ -145,7 +145,9 @@
     "title": "Hari Ini",
     "subtitle": "Catatan perawatan harian si kecil.",
     "emptyTitle": "Belum ada catatan hari ini",
-    "emptyBody": "Pencatatan menyusui, botol, popok, dan tidur akan hadir di tahap berikutnya."
+    "emptyBody": "Mulai dari botol, menyusui, pompa, popok, atau tidur.",
+    "loadErrorTitle": "Catatan belum bisa dibaca",
+    "loadErrorBody": "Data lokal belum siap. Coba muat ulang."
   },
   "growth": {
     "title": "Tumbuh",
@@ -165,5 +167,46 @@
     "appearanceTitle": "Tampilan",
     "parentsTitle": "Untuk Orang Tua",
     "parentsBody": "Bagian ini disiapkan untuk informasi dan dukungan orang tua."
+  },
+  "care": {
+    "notYet": "Belum ada",
+    "bottle": "Botol",
+    "nursing": "Menyusui",
+    "pump": "Pompa",
+    "diaper": "Popok",
+    "sleep": "Tidur",
+    "method": {
+      "nursing": "Menyusui",
+      "bottle_breast": "Botol ASI",
+      "bottle_formula": "Botol formula"
+    },
+    "diaperKind": {
+      "wet": "Basah",
+      "dirty": "Kotor",
+      "mixed": "Campuran"
+    },
+    "summary": {
+      "feeding": "Susu terakhir",
+      "pump": "Pompa terakhir",
+      "diaper": "Popok terakhir",
+      "sleep": "Tidur terakhir"
+    },
+    "quickActionsTitle": "Catat cepat",
+    "quick": {
+      "bottle": "Botol",
+      "nursing": "Menyusui",
+      "pump": "Pompa",
+      "diaper": "Popok",
+      "sleep": "Tidur"
+    },
+    "timelineTitle": "Linimasa hari ini",
+    "todayLabel": "Hari ini",
+    "sleepActive": "Sedang tidur",
+    "sleepOngoing": "Masih berlangsung",
+    "activeSleepBanner": "Sedang tidur sejak {{time}}, {{duration}}",
+    "activeSleepDetail": "Sejak {{time}} · {{duration}}",
+    "byAuthor": "oleh {{name}}",
+    "departedMember": "Anggota yang keluar",
+    "unknownMember": "Anggota"
   }
 }
