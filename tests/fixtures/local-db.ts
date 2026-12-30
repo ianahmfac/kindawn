@@ -4,7 +4,9 @@ import type { LocalSqlExecutor } from '@/db/local-preferences';
 
 export type InMemoryLocalDatabase = {
   db: DatabaseSync;
-  executor: LocalSqlExecutor;
+  executor: LocalSqlExecutor & {
+    writeTransaction<T>(callback: (tx: LocalSqlExecutor) => Promise<T>): Promise<T>;
+  };
   close: () => void;
 };
 
@@ -60,6 +62,65 @@ export function createInMemoryLocalDatabase(): InMemoryLocalDatabase {
       created_at text not null,
       updated_at text not null
     );
+    create table feedings (
+      id text primary key,
+      space_id text not null,
+      child_id text not null,
+      method text not null,
+      started_at text not null,
+      ended_at text,
+      left_seconds integer not null default 0,
+      right_seconds integer not null default 0,
+      bottle_ml integer,
+      milk_item_id text,
+      note text,
+      created_by text,
+      updated_by text,
+      created_at text not null,
+      updated_at text not null,
+      deleted_at text
+    );
+    create table pump_sessions (
+      id text primary key,
+      space_id text not null,
+      child_id text not null,
+      started_at text not null,
+      ended_at text,
+      left_ml integer not null default 0,
+      right_ml integer not null default 0,
+      note text,
+      created_by text,
+      updated_by text,
+      created_at text not null,
+      updated_at text not null,
+      deleted_at text
+    );
+    create table diaper_changes (
+      id text primary key,
+      space_id text not null,
+      child_id text not null,
+      occurred_at text not null,
+      kind text not null,
+      note text,
+      created_by text,
+      updated_by text,
+      created_at text not null,
+      updated_at text not null,
+      deleted_at text
+    );
+    create table sleep_sessions (
+      id text primary key,
+      space_id text not null,
+      child_id text not null,
+      started_at text not null,
+      ended_at text,
+      note text,
+      created_by text,
+      updated_by text,
+      created_at text not null,
+      updated_at text not null,
+      deleted_at text
+    );
     create table sync_failures (
       id text primary key,
       table_name text not null,
@@ -73,12 +134,27 @@ export function createInMemoryLocalDatabase(): InMemoryLocalDatabase {
     );
   `);
 
-  const executor: LocalSqlExecutor = {
+  const baseExecutor: LocalSqlExecutor = {
     execute: async (sql, params = []) => {
       db.prepare(sql).run(...(params as (string | number | null | Uint8Array)[]));
     },
     getAll: async <T>(sql: string, params: unknown[] = []) =>
       db.prepare(sql).all(...(params as (string | number | null | Uint8Array)[])) as T[],
+  };
+
+  const executor: InMemoryLocalDatabase['executor'] = {
+    ...baseExecutor,
+    writeTransaction: async <T>(callback: (tx: LocalSqlExecutor) => Promise<T>) => {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const result = await callback(baseExecutor);
+        db.exec('COMMIT');
+        return result;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
   };
 
   return { db, executor, close: () => db.close() };
