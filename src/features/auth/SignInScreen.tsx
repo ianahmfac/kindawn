@@ -89,12 +89,13 @@ export function SignInScreen() {
   const handleSendCode = async () => {
     setLocalError(null);
     setBusy('email');
-    const result = await session.requestEmailOtp(email);
+    const normalizedEmail = email.trim().toLowerCase();
+    const result = await session.requestEmailLink(normalizedEmail);
     setBusy(null);
     if (!result) {
       router.push({
         pathname: '/(auth)/verify-email',
-        params: { email: email.trim().toLowerCase() },
+        params: { email: normalizedEmail },
       });
     }
   };

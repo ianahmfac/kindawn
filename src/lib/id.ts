@@ -28,7 +28,7 @@ export function uuidv7(options: UuidV7Options = {}): string {
     bytes[index] = Number((timestampBits >> BigInt(40 - index * 8)) & 0xffn);
   }
   bytes[6] = (bytes[6] & 0x0f) | 0x70;
-  bytes[7] = (bytes[7] & 0x3f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
   let output = '';
   for (let index = 0; index < 16; index += 1) {

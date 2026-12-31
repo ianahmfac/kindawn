@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import * as Linking from 'expo-linking';
 
 import {
   authService,
@@ -24,6 +25,8 @@ export type SessionContextValue = {
   signInWithApple: () => Promise<boolean>;
   signInWithGoogle: () => Promise<boolean>;
   requestEmailOtp: (email: string) => Promise<AuthErrorCode | null>;
+  requestEmailLink: (email: string) => Promise<AuthErrorCode | null>;
+  completeEmailLink: (code: string) => Promise<AuthErrorCode | null>;
   verifyEmailOtp: (email: string, token: string) => Promise<AuthErrorCode | null>;
   signOut: () => Promise<AuthErrorCode | null>;
   clearError: () => void;
@@ -109,6 +112,35 @@ export function SessionProvider({
     [service],
   );
 
+  const requestEmailLink = useCallback(
+    async (email: string) => {
+      setError(null);
+      const redirectTo = Linking.createURL('auth/callback');
+      const result = await service.requestEmailLink(email, redirectTo);
+      if (!result.ok) {
+        setError(result.error);
+        return result.error;
+      }
+      return null;
+    },
+    [service],
+  );
+
+  const completeEmailLink = useCallback(
+    async (code: string) => {
+      setError(null);
+      const result = await service.completeEmailLink(code);
+      if (!result.ok) {
+        setError(result.error);
+        return result.error;
+      }
+      setSession(result.value);
+      setStatus('signedIn');
+      return null;
+    },
+    [service],
+  );
+
   const verifyEmailOtp = useCallback(
     async (email: string, token: string) => {
       setError(null);
@@ -154,6 +186,8 @@ export function SessionProvider({
       signInWithApple,
       signInWithGoogle,
       requestEmailOtp,
+      requestEmailLink,
+      completeEmailLink,
       verifyEmailOtp,
       signOut,
       clearError,
@@ -165,6 +199,8 @@ export function SessionProvider({
       signInWithApple,
       signInWithGoogle,
       requestEmailOtp,
+      requestEmailLink,
+      completeEmailLink,
       verifyEmailOtp,
       signOut,
       clearError,

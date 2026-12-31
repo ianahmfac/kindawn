@@ -9,13 +9,11 @@ import { parse } from 'yaml';
 const ROOT = resolve(process.cwd());
 const CONFIG_PATH = resolve(ROOT, 'powersync/sync-config.yaml');
 
-const EXPECTED_BUCKETS = {
+const EXPECTED_STREAMS = {
   user_profile: {
-    parameters: /request\.user_id\(\)/,
     tables: ['profiles'],
   },
   space: {
-    parameters: /space_members/,
     tables: [
       'spaces',
       'space_members',
@@ -56,96 +54,86 @@ try {
   process.exit(1);
 }
 
-const buckets = config?.bucket_definitions;
-if (!buckets || typeof buckets !== 'object') {
-  errors.push('sync-config.yaml is missing bucket_definitions');
+if (config?.config?.edition !== 3) {
+  errors.push('sync-config.yaml must use config.edition: 3 for Sync Streams');
 }
 
-if (buckets && typeof buckets === 'object') {
-  const bucketNames = Object.keys(buckets);
-  if (bucketNames.length !== Object.keys(EXPECTED_BUCKETS).length) {
+const streams = config?.streams;
+if (!streams || typeof streams !== 'object') {
+  errors.push('sync-config.yaml is missing streams');
+}
+
+if (streams && typeof streams === 'object') {
+  const streamNames = Object.keys(streams);
+  if (streamNames.length !== Object.keys(EXPECTED_STREAMS).length) {
     errors.push(
-      `Expected ${Object.keys(EXPECTED_BUCKETS).length} buckets, found ${bucketNames.length}`,
+      `Expected ${Object.keys(EXPECTED_STREAMS).length} streams, found ${streamNames.length}`,
     );
   }
 
-  const seenTables = new Map();
-
-  for (const [bucketName, expected] of Object.entries(EXPECTED_BUCKETS)) {
-    const bucket = buckets[bucketName];
-    if (!bucket) {
-      errors.push(`Missing bucket definition: ${bucketName}`);
+  for (const [streamName, expected] of Object.entries(EXPECTED_STREAMS)) {
+    const stream = streams[streamName];
+    if (!stream) {
+      errors.push(`Missing stream definition: ${streamName}`);
       continue;
     }
-    if (typeof bucket.parameters !== 'string' || !expected.parameters.test(bucket.parameters)) {
-      errors.push(`Bucket ${bucketName} has unexpected parameters query`);
+    if (stream.auto_subscribe !== true) {
+      errors.push(`Stream ${streamName} must set auto_subscribe: true`);
     }
-    if (!Array.isArray(bucket.data) || bucket.data.length === 0) {
-      errors.push(`Bucket ${bucketName} has no data queries`);
+    const queries = Array.isArray(stream.queries)
+      ? stream.queries
+      : typeof stream.query === 'string'
+        ? [stream.query]
+        : [];
+    if (queries.length === 0) {
+      errors.push(`Stream ${streamName} has no queries`);
       continue;
     }
+    const withSql = Object.values(stream.with ?? {}).join('\n');
+    const allSql = [withSql, ...queries].join('\n');
+    if (!/auth\.user_id\(\)/.test(allSql)) {
+      errors.push(`Stream ${streamName} must scope data with auth.user_id()`);
+    }
 
-    const tablesInBucket = [];
-    for (const query of bucket.data) {
+    const tablesInStream = [];
+    for (const query of queries) {
       if (typeof query !== 'string') {
-        errors.push(`Bucket ${bucketName} contains a non-string data query`);
+        errors.push(`Stream ${streamName} contains a non-string query`);
         continue;
       }
       const match = /\bFROM\s+([a-z_][a-z0-9_]*)\b/i.exec(query);
       if (!match) {
-        errors.push(`Bucket ${bucketName} query has no FROM table: ${query}`);
+        errors.push(`Stream ${streamName} query has no FROM table: ${query}`);
         continue;
       }
       const table = match[1].toLowerCase();
-      tablesInBucket.push(table);
-      if (
-        table === 'space_members' &&
-        /user_id::text\s*=\s*request\.user_id\(\)/.test(bucket.parameters)
-      ) {
-        // The bucket parameter intentionally reads space_members.
-      }
+      tablesInStream.push(table);
       if (SYNTHETIC_ID_TABLES.has(table) && !/\bAS\s+id\b/i.test(query)) {
         errors.push(`Query for ${table} must alias a synthetic text id column`);
       }
       if (EXCLUDED_TABLES.includes(table)) {
-        errors.push(`Excluded table ${table} appears in bucket ${bucketName}`);
+        errors.push(`Excluded table ${table} appears in stream ${streamName}`);
       }
-      const key = `${bucketName}:${table}`;
-      seenTables.set(key, (seenTables.get(key) ?? 0) + 1);
     }
 
-    const uniqueTables = [...new Set(tablesInBucket)].sort();
+    const uniqueTables = [...new Set(tablesInStream)].sort();
     const expectedTables = [...expected.tables].sort();
     if (JSON.stringify(uniqueTables) !== JSON.stringify(expectedTables)) {
       errors.push(
-        `Bucket ${bucketName} tables mismatch. Expected [${expectedTables.join(', ')}], found [${uniqueTables.join(', ')}]`,
+        `Stream ${streamName} tables mismatch. Expected [${expectedTables.join(', ')}], found [${uniqueTables.join(', ')}]`,
       );
     }
-  }
 
-  const withoutProfileSpace = [
-    'spaces',
-    'children',
-    'feedings',
-    'pump_sessions',
-    'diaper_changes',
-    'sleep_sessions',
-    'growth_measurements',
-    'milestone_achievements',
-    'milk_items',
-  ];
-  for (const table of withoutProfileSpace) {
-    const spaceQueries = buckets.space?.data ?? [];
-    const matching = spaceQueries.filter((q) =>
-      new RegExp(`\\bFROM\\s+${table}\\b`, 'i').test(String(q)),
-    );
-    if (matching.length !== 1) {
-      errors.push(`Table ${table} must appear in exactly one space bucket query`);
-    }
-    const bucketFilter =
-      table === 'spaces' ? /id\s*=\s*bucket\.space_id/i : /space_id\s*=\s*bucket\.space_id/i;
-    if (matching.some((q) => !bucketFilter.test(String(q)))) {
-      errors.push(`Table ${table} query must filter by the bucket space_id`);
+    if (streamName === 'space') {
+      for (const query of queries) {
+        const table = /\bFROM\s+([a-z_][a-z0-9_]*)\b/i.exec(String(query))?.[1]?.toLowerCase();
+        if (!table) continue;
+        const filter =
+          table === 'spaces' ? /id\s+IN\s+user_spaces/i : /space_id\s+IN\s+user_spaces/i;
+        if (table !== 'profiles' && !filter.test(String(query))) {
+          errors.push(`Table ${table} query must filter by the user_spaces parameter`);
+        }
+      }
     }
   }
 }
@@ -156,4 +144,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('PowerSync sync config valid: 2 buckets, 11 synced tables, excluded tables absent.');
+console.log(
+  'PowerSync Sync Streams config valid: edition 3, 2 streams, 11 synced tables, excluded tables absent.',
+);

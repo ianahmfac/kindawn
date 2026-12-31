@@ -35,6 +35,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-localization',
     'expo-secure-store',
     'expo-apple-authentication',
+    '@react-native-community/datetimepicker',
     ...(GOOGLE_IOS_URL_SCHEME
       ? ([
           ['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }],

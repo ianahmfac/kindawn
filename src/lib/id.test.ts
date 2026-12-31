@@ -16,6 +16,7 @@ describe('uuidv7', () => {
     expect(uuidv7Timestamp(id)).toBe(timestamp);
     expect(id[14]).toBe('7');
     expect(['8', '9', 'a', 'b']).toContain(id[19]);
+    expect(isUuidV7(uuidv7({ now: timestamp, random: fixedRandom(0x00) }))).toBe(true);
   });
 
   it('is time-sortable when the random bits are equal', () => {

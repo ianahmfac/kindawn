@@ -80,7 +80,12 @@ function renderScreen() {
 describe('TodayScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-30T01:20:00.000Z'));
     mockTodayData = createData();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('shows an honest empty state and four-part summary when there are no logs', async () => {

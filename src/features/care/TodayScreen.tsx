@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -324,7 +324,7 @@ export function TodayScreen() {
                     label={t(`care.quick.${action.key}`)}
                     variant="secondary"
                     accessibilityLabel={t(`care.quick.${action.key}`)}
-                    onPress={() => router.push(action.route)}
+                    onPress={() => router.push(action.route as Href)}
                   />
                 </View>
               ))}

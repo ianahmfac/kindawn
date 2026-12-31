@@ -12,6 +12,8 @@ export type FakeAuthService = AuthService & {
   signInWithApple: jest.Mock<Promise<Result<AuthSession, AuthErrorCode>>, []>;
   signInWithGoogle: jest.Mock<Promise<Result<AuthSession, AuthErrorCode>>, []>;
   requestEmailOtp: jest.Mock<Promise<Result<{ sent: true }, AuthErrorCode>>, [string]>;
+  requestEmailLink: jest.Mock<Promise<Result<{ sent: true }, AuthErrorCode>>, [string, string]>;
+  completeEmailLink: jest.Mock<Promise<Result<AuthSession, AuthErrorCode>>, [string]>;
   verifyEmailOtp: jest.Mock<Promise<Result<AuthSession, AuthErrorCode>>, [string, string]>;
   signOut: jest.Mock<Promise<Result<void, AuthErrorCode>>, []>;
   subscribe: jest.Mock<() => void, [(session: AuthSession | null) => void]>;
@@ -24,6 +26,8 @@ export function createFakeAuthService(
     signInWithApple: FakeAuthService['signInWithApple'];
     signInWithGoogle: FakeAuthService['signInWithGoogle'];
     requestEmailOtp: FakeAuthService['requestEmailOtp'];
+    requestEmailLink: FakeAuthService['requestEmailLink'];
+    completeEmailLink: FakeAuthService['completeEmailLink'];
     verifyEmailOtp: FakeAuthService['verifyEmailOtp'];
     signOut: FakeAuthService['signOut'];
   }> = {},
@@ -38,6 +42,12 @@ export function createFakeAuthService(
       jest.fn(async (email: string) =>
         email.includes('@') ? ok({ sent: true as const }) : ok({ sent: true as const }),
       ),
+    requestEmailLink:
+      overrides.requestEmailLink ??
+      jest.fn(async (email: string) =>
+        email.includes('@') ? ok({ sent: true as const }) : ok({ sent: true as const }),
+      ),
+    completeEmailLink: overrides.completeEmailLink ?? jest.fn(async () => ok(TEST_SESSION)),
     verifyEmailOtp: overrides.verifyEmailOtp ?? jest.fn(async () => ok(TEST_SESSION)),
     signOut: overrides.signOut ?? jest.fn(async () => ok(undefined)),
     subscribe: jest.fn(() => () => undefined),

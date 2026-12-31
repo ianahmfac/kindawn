@@ -45,17 +45,17 @@
     "orEmail": "Atau lewat kode email",
     "emailLabel": "Email",
     "emailPlaceholder": "nama@contoh.com",
-    "sendCode": "Kirim kode",
-    "sendingCode": "Mengirim kode...",
-    "verifyTitle": "Masukkan kode email",
-    "verifySubtitle": "Kami mengirim 6 digit kode ke {{email}}.",
+    "sendCode": "Kirim tautan masuk",
+    "sendingCode": "Mengirim tautan...",
+    "verifyTitle": "Cek email Anda",
+    "verifySubtitle": "Kami mengirim tautan masuk ke {{email}}. Buka tautan itu di perangkat ini untuk masuk.",
     "codeLabel": "Kode 6 digit",
     "codePlaceholder": "000000",
     "verify": "Masuk",
     "verifying": "Memeriksa kode...",
-    "resend": "Kirim ulang kode",
+    "resend": "Kirim ulang tautan",
     "changeEmail": "Ganti email",
-    "codeResent": "Kode baru sudah dikirim.",
+    "codeResent": "Tautan baru sudah dikirim.",
     "unavailableTitle": "Server belum diatur",
     "unavailableBody": "Konfigurasi Supabase belum lengkap di build ini.",
     "errors": {
@@ -68,7 +68,13 @@
       "provider_unavailable": "Masuk dengan metode ini belum tersedia di perangkat ini.",
       "missing_identity_token": "Token masuk tidak diterima. Coba lagi.",
       "unknown": "Belum berhasil masuk. Coba lagi."
-    }
+    },
+    "linkHelp": "Belum ada email? Periksa folder spam atau kirim ulang tautan.",
+    "callbackTitle": "Membuka tautan masuk...",
+    "callbackErrorTitle": "Tautan tidak bisa dipakai",
+    "callbackErrorBody": "Tautan mungkin sudah kedaluwarsa atau dibuka di perangkat lain. Minta tautan baru dari layar masuk.",
+    "callbackMissing": "Tautan masuk tidak lengkap.",
+    "backToSignIn": "Kembali ke halaman masuk"
   },
   "onboarding": {
     "step": "Langkah {{current}} dari {{total}}",
@@ -96,10 +102,10 @@
       "nameLabel": "Nama anak",
       "namePlaceholder": "Contoh: Alya",
       "birthLabel": "Tanggal lahir",
-      "birthPlaceholder": "YYYY-MM-DD",
-      "birthHelper": "Gunakan format tahun-bulan-tanggal, misalnya 2026-05-20.",
+      "birthPlaceholder": "Pilih tanggal",
+      "birthHelper": "Pilih tanggal lahir anak dari kalender.",
       "dueLabel": "Perkiraan tanggal lahir",
-      "duePlaceholder": "YYYY-MM-DD (opsional)",
+      "duePlaceholder": "Pilih tanggal (opsional)",
       "dueHelper": "Opsional. Dipakai untuk usia terkoreksi di Momen.",
       "sexLabel": "Jenis kelamin untuk kurva pertumbuhan WHO",
       "male": "Laki-laki",
@@ -207,6 +213,28 @@
     "activeSleepDetail": "Sejak {{time}} · {{duration}}",
     "byAuthor": "oleh {{name}}",
     "departedMember": "Anggota yang keluar",
-    "unknownMember": "Anggota"
+    "unknownMember": "Anggota",
+    "bottleSheet": {
+      "title": "Catat botol",
+      "subtitle": "Untuk {{name}}. Pilih jenis dan volume, lalu simpan.",
+      "typeLabel": "Jenis susu",
+      "typeBreast": "ASI perah",
+      "typeFormula": "Formula",
+      "volumeLabel": "Volume",
+      "presetsLabel": "Pilihan cepat",
+      "presetLabel": "{{volume}} ml",
+      "save": "Simpan {{volume}} ml",
+      "saving": "Menyimpan botol...",
+      "saved": "Botol {{volume}} ml tersimpan",
+      "saveFailed": "Catatan botol belum tersimpan. Coba lagi.",
+      "noChildTitle": "Belum ada profil anak",
+      "noChildBody": "Profil anak diperlukan sebelum mencatat botol."
+    }
+  },
+  "dateField": {
+    "placeholder": "Pilih tanggal",
+    "choose": "Pilih",
+    "confirm": "Pakai tanggal",
+    "clear": "Hapus tanggal"
   }
 }

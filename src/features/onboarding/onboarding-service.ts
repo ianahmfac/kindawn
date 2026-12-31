@@ -1,3 +1,4 @@
+import { loadLocalPreferences, setLocalPreference } from '@/db/local-preferences';
 import { uuidv7 } from '@/lib/id';
 import { err, ok, type Result } from '@/lib/result';
 
@@ -52,10 +53,14 @@ function mapSupabaseFailure(
  * Default backend: server RPC + own profile for sign-in-time steps, PowerSync SQLite
  * for the child row and device-local preferences. Keep all writes local-first for child data.
  */
+type ExecutorLike = {
+  execute(sql: string, params?: unknown[]): Promise<unknown>;
+  getAll<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
+};
+
 type DatabaseLike = {
-  powerSync: {
-    execute(sql: string, params?: unknown[]): Promise<unknown>;
-    getAll<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
+  powerSync: ExecutorLike & {
+    writeTransaction<T>(callback: (tx: ExecutorLike) => Promise<T>): Promise<T>;
   };
 };
 
@@ -72,12 +77,13 @@ export function createDefaultOnboardingBackend(
       execute: (sql: string, params?: unknown[]) => powerSync.execute(sql, params),
       getAll: <T = Record<string, unknown>>(sql: string, params?: unknown[]) =>
         powerSync.getAll<T>(sql, params),
+      writeTransaction: <T>(callback: (tx: ExecutorLike) => Promise<T>) =>
+        powerSync.writeTransaction(callback),
     };
   }
 
   return {
     async isComplete() {
-      const { loadLocalPreferences } = await import('@/db/local-preferences');
       const preferences = await loadLocalPreferences(await getExecutor());
       return preferences.onboardingComplete;
     },
@@ -123,39 +129,45 @@ export function createDefaultOnboardingBackend(
     },
 
     async createChild(input, userId) {
-      const { setLocalPreference } = await import('@/db/local-preferences');
-      const executor = await getExecutor();
-      const id = uuidv7();
-      const now = new Date().toISOString();
+      let executor;
+      let id: string;
       try {
-        await executor.execute(
-          `INSERT INTO children (
-            id, space_id, name, birth_date, due_date, sex_for_growth, timezone,
-            created_by, updated_by, created_at, updated_at, deleted_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
-          [
-            id,
-            input.spaceId,
-            input.name,
-            input.birthDate,
-            input.dueDate,
-            input.sexForGrowth,
-            input.timezone,
-            userId,
-            userId,
-            now,
-            now,
-          ],
-        );
-        await setLocalPreference(executor, 'active_child_id', id);
-        return ok({ id, name: input.name });
+        executor = await getExecutor();
+        id = uuidv7();
       } catch {
         return err('create_child_failed');
       }
+      const now = new Date().toISOString();
+      try {
+        await executor.writeTransaction(async (tx) => {
+          await tx.execute(
+            `INSERT INTO children (
+              id, space_id, name, birth_date, due_date, sex_for_growth, timezone,
+              created_by, updated_by, created_at, updated_at, deleted_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+            [
+              id,
+              input.spaceId,
+              input.name,
+              input.birthDate,
+              input.dueDate,
+              input.sexForGrowth,
+              input.timezone,
+              userId,
+              userId,
+              now,
+              now,
+            ],
+          );
+          await setLocalPreference(tx, 'active_child_id', id);
+        });
+      } catch {
+        return err('create_child_failed');
+      }
+      return ok({ id, name: input.name });
     },
 
     async setActiveChild(childId) {
-      const { setLocalPreference } = await import('@/db/local-preferences');
       try {
         await setLocalPreference(await getExecutor(), 'active_child_id', childId);
         return ok(undefined);
@@ -165,7 +177,6 @@ export function createDefaultOnboardingBackend(
     },
 
     async markComplete() {
-      const { setLocalPreference } = await import('@/db/local-preferences');
       try {
         await setLocalPreference(await getExecutor(), 'onboarding_complete', true);
         return ok(undefined);

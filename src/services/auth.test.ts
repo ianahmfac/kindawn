@@ -32,6 +32,10 @@ function createFakeClient() {
       error: null,
     })),
     signOut: jest.fn(async () => ({ error: null })),
+    exchangeCodeForSession: jest.fn(async () => ({
+      data: { session, user: session.user },
+      error: null,
+    })),
     getSession: jest.fn(async () => ({ data: { session }, error: null })),
     onAuthStateChange: jest.fn((_callback: (event: string, next: SessionLike | null) => void) => ({
       data: { subscription: { unsubscribe: jest.fn() } },
@@ -127,6 +131,32 @@ describe('auth service', () => {
       error: { message: 'Email rate limit exceeded', status: 429 },
     });
     expect(await service.requestEmailOtp('siti@example.test')).toEqual(err('rate_limited'));
+  });
+
+  it('requests a magic link with redirect and completes the PKCE code exchange', async () => {
+    const { client, auth } = createFakeClient();
+    const { service } = createService(client);
+
+    expect(await service.requestEmailLink('Siti@Example.TEST', 'kindawn://auth/callback')).toEqual(
+      ok({ sent: true }),
+    );
+    expect(auth.signInWithOtp).toHaveBeenCalledWith({
+      email: 'siti@example.test',
+      options: { shouldCreateUser: true, emailRedirectTo: 'kindawn://auth/callback' },
+    });
+    expect(await service.requestEmailLink('bad', 'kindawn://auth/callback')).toEqual(
+      err('invalid_email'),
+    );
+
+    expect(await service.completeEmailLink(' code-123 ')).toEqual(ok(mappedSession));
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('code-123');
+    expect(await service.completeEmailLink('  ')).toEqual(err('invalid_code'));
+
+    (auth.exchangeCodeForSession as jest.Mock).mockResolvedValueOnce({
+      data: { session: null, user: null },
+      error: { message: 'invalid flow state', status: 400 },
+    });
+    expect(await service.completeEmailLink('expired-code')).toEqual(err('invalid_code'));
   });
 
   it('verifies six-digit OTP codes and maps expired codes to invalid_code', async () => {

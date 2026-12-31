@@ -4,8 +4,9 @@ import { Platform } from 'react-native';
 
 import { createFakeAuthService, TEST_SESSION } from '../../../../tests/fixtures/auth';
 import { TestProviders } from '../../../../tests/fixtures/render';
-import { ok, err } from '@/lib/result';
+import { err, ok } from '@/lib/result';
 
+import AuthCallbackRoute from '../../../app/auth/callback';
 import { SessionProvider } from '../SessionProvider';
 import { SignInScreen } from '../SignInScreen';
 import { VerifyEmailScreen } from '../VerifyEmailScreen';
@@ -18,6 +19,10 @@ let mockParams: Record<string, string | string[] | undefined> = {};
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush, back: mockBack }),
   useLocalSearchParams: () => mockParams,
+}));
+
+jest.mock('expo-linking', () => ({
+  createURL: (path: string) => `kindawn://${path}`,
 }));
 
 function renderWithSession(service: ReturnType<typeof createFakeAuthService>, node: ReactNode) {
@@ -52,9 +57,9 @@ describe('auth screens', () => {
     }
   });
 
-  it('validates email, shows localized errors, and navigates to code verification', async () => {
+  it('validates email, shows localized errors, and requests a magic link', async () => {
     const service = createFakeAuthService({
-      requestEmailOtp: jest.fn(async (email: string) =>
+      requestEmailLink: jest.fn(async (email: string, _redirectTo: string) =>
         email.includes('@') ? ok({ sent: true as const }) : err('invalid_email' as const),
       ),
     });
@@ -70,6 +75,10 @@ describe('auth screens', () => {
     await fireEvent.changeText(screen.getByTestId('sign-in-email-input'), ' Siti@Example.TEST ');
     await fireEvent.press(screen.getByTestId('sign-in-send-code'));
     await waitFor(() => expect(mockPush).toHaveBeenCalledTimes(1));
+    expect(service.requestEmailLink).toHaveBeenCalledWith(
+      'siti@example.test',
+      'kindawn://auth/callback',
+    );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/(auth)/verify-email',
       params: { email: 'siti@example.test' },
@@ -87,34 +96,48 @@ describe('auth screens', () => {
     expect(screen.queryByTestId('sign-in-google')).toBeNull();
   });
 
-  it('verifies the email code and maps invalid codes to calm copy', async () => {
+  it('explains the email link and lets the parent resend it', async () => {
     mockParams = { email: 'siti@example.test' };
-    const service = createFakeAuthService({
-      verifyEmailOtp: jest.fn(async (_email: string, token: string) =>
-        token === '123456' ? ok(TEST_SESSION) : err('invalid_code' as const),
-      ),
-    });
+    const service = createFakeAuthService();
     await renderWithSession(service, <VerifyEmailScreen />);
     await waitFor(() => expect(screen.getByTestId('verify-email-screen')).toBeTruthy());
 
-    await fireEvent.changeText(screen.getByTestId('verify-email-code-input'), '000000');
-    await fireEvent.press(screen.getByTestId('verify-email-submit'));
-    await waitFor(() => expect(screen.getByTestId('auth-error')).toBeTruthy());
-    expect(screen.getByText('Kode tidak cocok atau sudah kedaluwarsa.')).toBeTruthy();
+    expect(screen.getByText(/Kami mengirim tautan masuk ke siti@example\.test/)).toBeTruthy();
+    expect(screen.queryByTestId('verify-email-code-input')).toBeNull();
 
-    await fireEvent.changeText(screen.getByTestId('verify-email-code-input'), '123456');
-    await fireEvent.press(screen.getByTestId('verify-email-submit'));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(onboarding)/profile'));
-    expect(service.verifyEmailOtp).toHaveBeenLastCalledWith('siti@example.test', '123456');
+    await fireEvent.press(screen.getByTestId('verify-email-resend'));
+    await waitFor(() => expect(screen.getByText('Tautan baru sudah dikirim.')).toBeTruthy());
+    expect(service.requestEmailLink).toHaveBeenCalledWith(
+      'siti@example.test',
+      'kindawn://auth/callback',
+    );
   });
 
-  it('asks for an email again when verification opens without one', async () => {
-    mockParams = {};
-    const service = createFakeAuthService();
-    await renderWithSession(service, <VerifyEmailScreen />);
+  it('completes the magic-link callback and falls back to sign-in on error', async () => {
+    mockParams = { code: 'code-123' };
+    const successService = createFakeAuthService();
+    const success = await renderWithSession(successService, <AuthCallbackRoute />);
+    await waitFor(() => expect(successService.completeEmailLink).toHaveBeenCalledWith('code-123'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(onboarding)/profile'));
+    await success.unmount();
 
-    expect(screen.getByTestId('verify-email-missing')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ganti email' }));
+    mockReplace.mockClear();
+    mockParams = {};
+    const missingService = createFakeAuthService();
+    await renderWithSession(missingService, <AuthCallbackRoute />);
+    expect(await screen.findByTestId('auth-error')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('auth-callback-back'));
     expect(mockReplace).toHaveBeenCalledWith('/(auth)/sign-in');
+    expect(missingService.completeEmailLink).not.toHaveBeenCalled();
+
+    mockReplace.mockClear();
+    mockParams = { code: 'expired' };
+    const failService = createFakeAuthService({
+      completeEmailLink: jest.fn(async (_code: string) => err('invalid_code' as const)),
+    });
+    await renderWithSession(failService, <AuthCallbackRoute />);
+    expect(await screen.findByTestId('auth-error')).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalledWith('/(onboarding)/profile');
+    expect(TEST_SESSION.user.email).toBe('siti@example.test');
   });
 });

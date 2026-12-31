@@ -23,11 +23,31 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let mockParams: Record<string, string | string[] | undefined> = {};
+let mockPickerDate = new Date(2026, 4, 20, 12, 0, 0, 0);
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush, back: mockBack }),
   useLocalSearchParams: () => mockParams,
 }));
+
+jest.mock('@react-native-community/datetimepicker', () => {
+  const React = jest.requireActual('react') as typeof import('react');
+  const { Pressable } = jest.requireActual('react-native') as typeof import('react-native');
+  return {
+    __esModule: true,
+    default: ({
+      onValueChange,
+      testID,
+    }: {
+      onValueChange: (event: unknown, date: Date) => void;
+      testID?: string;
+    }) =>
+      React.createElement(Pressable, {
+        testID: testID ?? 'mock-date-picker',
+        onPress: () => onValueChange({}, mockPickerDate),
+      }),
+  };
+});
 
 function createFakeBackend(overrides: Partial<OnboardingBackend> = {}): OnboardingBackend & {
   [K in keyof OnboardingBackend]: jest.Mock;
@@ -207,7 +227,10 @@ describe('onboarding flow', () => {
     await renderOnboarding(backend, <ChildScreen />);
 
     await fireEvent.changeText(screen.getByTestId('child-name-input'), 'Alya');
-    await fireEvent.changeText(screen.getByTestId('child-birth-date-input'), '2026-05-20');
+    await fireEvent.press(screen.getByTestId('child-birth-date-trigger'));
+    await waitFor(() => expect(screen.getByTestId('child-birth-date-picker')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('child-birth-date-picker'));
+    await fireEvent.press(screen.getByTestId('child-birth-date-confirm'));
     await fireEvent.press(screen.getByTestId('child-sex-female'));
     await fireEvent.press(screen.getByTestId('child-submit'));
 
@@ -230,16 +253,14 @@ describe('onboarding flow', () => {
     });
   });
 
-  it('shows field errors for invalid child dates', async () => {
+  it('shows field errors when required child fields are empty', async () => {
     mockParams = { spaceId: 'space-1', spaceName: 'Rumah Kami' };
     const backend = createFakeBackend();
     await renderOnboarding(backend, <ChildScreen />);
 
-    await fireEvent.changeText(screen.getByTestId('child-name-input'), 'Alya');
-    await fireEvent.changeText(screen.getByTestId('child-birth-date-input'), '2026-02-30');
     await fireEvent.press(screen.getByTestId('child-submit'));
 
-    expect(await screen.findByText('Gunakan format YYYY-MM-DD.')).toBeTruthy();
+    expect((await screen.findAllByText('Wajib diisi.')).length).toBeGreaterThanOrEqual(1);
     expect(backend.createChild).not.toHaveBeenCalled();
   });
 

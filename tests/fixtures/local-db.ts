@@ -62,6 +62,20 @@ export function createInMemoryLocalDatabase(): InMemoryLocalDatabase {
       created_at text not null,
       updated_at text not null
     );
+    create table children (
+      id text primary key,
+      space_id text not null,
+      name text not null,
+      birth_date text not null,
+      due_date text,
+      sex_for_growth text not null,
+      timezone text not null,
+      created_by text,
+      updated_by text,
+      created_at text not null,
+      updated_at text not null,
+      deleted_at text
+    );
     create table feedings (
       id text primary key,
       space_id text not null,

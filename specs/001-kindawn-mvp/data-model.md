@@ -376,37 +376,47 @@ Full request, response, and error behavior lives in [contracts/data-and-access.m
 | `delete-space` | Edge Function | authenticated owner | Verifies caller, invokes `delete_space`, removes Storage objects under `{space_id}/` |
 | `delete-account` | Edge Function | authenticated | Blocks when caller owns a space with remaining data; otherwise deletes auth user and profile via admin API |
 
-## 6. PowerSync Sync Rules
+## 6. PowerSync Sync Streams
 
-The sync configuration lives in `powersync/sync-config.yaml` and is validated by the local verification scripts. It has two bucket definitions:
+The sync configuration lives in `powersync/sync-config.yaml` and is validated by the local verification scripts. It uses Sync Streams edition 3 for PowerSync Cloud instances:
 
 ```yaml
-bucket_definitions:
+config:
+  edition: 3
+
+streams:
   user_profile:
-    parameters: SELECT request.user_id() AS user_id
-    data:
-      - SELECT user_id AS id, * FROM profiles WHERE user_id::text = bucket.user_id
+    auto_subscribe: true
+    query: |
+      SELECT user_id AS id, user_id, display_name, created_at, updated_at
+      FROM profiles
+      WHERE user_id::text = auth.user_id()
 
   space:
-    parameters: SELECT space_id FROM space_members WHERE user_id::text = request.user_id()
-    data:
-      - SELECT * FROM spaces WHERE id = bucket.space_id
-      - SELECT space_id::text || '.' || user_id::text AS id, * FROM space_members WHERE space_id = bucket.space_id
-      - SELECT user_id AS id, * FROM profiles WHERE user_id IN (SELECT user_id FROM space_members WHERE space_id = bucket.space_id)
-      - SELECT * FROM children WHERE space_id = bucket.space_id
-      - SELECT * FROM feedings WHERE space_id = bucket.space_id
-      - SELECT * FROM pump_sessions WHERE space_id = bucket.space_id
-      - SELECT * FROM diaper_changes WHERE space_id = bucket.space_id
-      - SELECT * FROM sleep_sessions WHERE space_id = bucket.space_id
-      - SELECT * FROM growth_measurements WHERE space_id = bucket.space_id
-      - SELECT * FROM milestone_achievements WHERE space_id = bucket.space_id
-      - SELECT * FROM milk_items WHERE space_id = bucket.space_id
+    auto_subscribe: true
+    with:
+      user_spaces: |
+        SELECT space_id
+        FROM space_members
+        WHERE user_id::text = auth.user_id()
+    queries:
+      - SELECT * FROM spaces WHERE id IN user_spaces
+      - SELECT space_id::text || '.' || user_id::text AS id, space_id, user_id, role, joined_at FROM space_members WHERE space_id IN user_spaces
+      - SELECT user_id AS id, user_id, display_name, created_at, updated_at FROM profiles WHERE user_id IN (SELECT user_id FROM space_members WHERE space_id IN user_spaces)
+      - SELECT * FROM children WHERE space_id IN user_spaces
+      - SELECT * FROM feedings WHERE space_id IN user_spaces
+      - SELECT * FROM pump_sessions WHERE space_id IN user_spaces
+      - SELECT * FROM diaper_changes WHERE space_id IN user_spaces
+      - SELECT * FROM sleep_sessions WHERE space_id IN user_spaces
+      - SELECT * FROM growth_measurements WHERE space_id IN user_spaces
+      - SELECT * FROM milestone_achievements WHERE space_id IN user_spaces
+      - SELECT * FROM milk_items WHERE space_id IN user_spaces
 ```
 
 - PowerSync requires a text `id` column on every synced table. `profiles` and `space_members` keep their Postgres primary keys (`user_id`, and `(space_id, user_id)`) and expose a synthetic local `id` through the aliases above. The uploader maps `profiles` writes back to `user_id`; `space_members` is read-only on the client.
 - Soft-deleted rows are intentionally included; the client filters them at query time so deletes propagate.
-- `space_invites`, `invite_redemption_attempts`, and all local-only tables are excluded.
-- On membership removal, the next sync no longer returns the space bucket for that user. Client reconciliation via `get_my_space_ids()` is a second line of defense and explicitly wipes local rows, cached photos, and local reminders for lost spaces.
+- `space_invites`, `invite_redemption_attempts`, and all local-only tables are excluded from replication and sync config.
+- On membership removal, the next sync no longer returns the space stream data for that user. Client reconciliation via `get_my_space_ids()` is a second line of defense and explicitly wipes local rows, cached photos, and local reminders for lost spaces.
 - The implementation lives in `powersync/sync-config.yaml` and is checked locally by `pnpm powersync:validate` and `tests/contracts/schema-contract.test.ts`.
 
 ## 7. Content Data (Bundled, Not Synced)

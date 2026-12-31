@@ -207,15 +207,22 @@ function postgresTypeToSQLite(type: string): 'string' | 'number' {
 
 function parseSyncConfigTables(): Map<string, string[]> {
   const config = parseYaml(readFileSync(SYNC_CONFIG_PATH, 'utf8')) as {
-    bucket_definitions?: Record<string, { data?: string[] }>;
+    config?: { edition?: number };
+    streams?: Record<string, { query?: string; queries?: string[] }>;
   };
+  expect(config.config?.edition).toBe(3);
   const result = new Map<string, string[]>();
-  for (const [bucketName, bucket] of Object.entries(config.bucket_definitions ?? {})) {
-    for (const query of bucket.data ?? []) {
+  for (const [streamName, stream] of Object.entries(config.streams ?? {})) {
+    const queries = Array.isArray(stream.queries)
+      ? stream.queries
+      : typeof stream.query === 'string'
+        ? [stream.query]
+        : [];
+    for (const query of queries) {
       const match = /\bFROM\s+([a-z_][a-z0-9_]*)\b/i.exec(query);
       if (!match) continue;
       const table = match[1];
-      result.set(table, [...(result.get(table) ?? []), bucketName]);
+      result.set(table, [...(result.get(table) ?? []), streamName]);
     }
   }
   return result;
@@ -379,7 +386,7 @@ describe('Postgres, Drizzle, PowerSync schema contract', () => {
     expect(localPreferenceValueSchemas.locale.options).toEqual(['id', 'en']);
   });
 
-  it('syncs every synced table once with space_id except profiles, using valid synthetic id aliases', () => {
+  it('syncs every synced table once with space scope except profiles, using valid synthetic id aliases', () => {
     expect([...syncTableBuckets.keys()].sort()).toEqual([...SYNCED_TABLES].sort());
     expect(syncTableBuckets.get('profiles')).toEqual(['user_profile', 'space']);
     for (const tableName of SYNCED_TABLES) {

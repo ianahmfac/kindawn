@@ -45,17 +45,17 @@
     "orEmail": "Or use an email code",
     "emailLabel": "Email",
     "emailPlaceholder": "name@example.com",
-    "sendCode": "Send code",
-    "sendingCode": "Sending code...",
-    "verifyTitle": "Enter your email code",
-    "verifySubtitle": "We sent a 6-digit code to {{email}}.",
+    "sendCode": "Send sign-in link",
+    "sendingCode": "Sending link...",
+    "verifyTitle": "Check your email",
+    "verifySubtitle": "We sent a sign-in link to {{email}}. Open it on this device to sign in.",
     "codeLabel": "6-digit code",
     "codePlaceholder": "000000",
     "verify": "Sign in",
     "verifying": "Checking code...",
-    "resend": "Send code again",
+    "resend": "Send link again",
     "changeEmail": "Change email",
-    "codeResent": "A new code has been sent.",
+    "codeResent": "A new link has been sent.",
     "unavailableTitle": "Server is not configured",
     "unavailableBody": "Supabase configuration is incomplete in this build.",
     "errors": {
@@ -68,7 +68,13 @@
       "provider_unavailable": "This sign-in method is not available on this device.",
       "missing_identity_token": "The sign-in token was not received. Try again.",
       "unknown": "Sign-in did not complete. Try again."
-    }
+    },
+    "linkHelp": "No email yet? Check spam or send the link again.",
+    "callbackTitle": "Opening sign-in link...",
+    "callbackErrorTitle": "This link cannot be used",
+    "callbackErrorBody": "The link may have expired or been opened on another device. Request a new link from sign-in.",
+    "callbackMissing": "The sign-in link is incomplete.",
+    "backToSignIn": "Back to sign in"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
@@ -96,10 +102,10 @@
       "nameLabel": "Child's name",
       "namePlaceholder": "Example: Alya",
       "birthLabel": "Date of birth",
-      "birthPlaceholder": "YYYY-MM-DD",
-      "birthHelper": "Use year-month-day, for example 2026-05-20.",
+      "birthPlaceholder": "Choose a date",
+      "birthHelper": "Choose the child birth date from the calendar.",
       "dueLabel": "Estimated due date",
-      "duePlaceholder": "YYYY-MM-DD (optional)",
+      "duePlaceholder": "Choose a date (optional)",
       "dueHelper": "Optional. Used for corrected age on Firsts.",
       "sexLabel": "Sex for the WHO growth charts",
       "male": "Male",
@@ -207,6 +213,28 @@
     "activeSleepDetail": "Since {{time}} · {{duration}}",
     "byAuthor": "by {{name}}",
     "departedMember": "Member who left",
-    "unknownMember": "Member"
+    "unknownMember": "Member",
+    "bottleSheet": {
+      "title": "Log a bottle",
+      "subtitle": "For {{name}}. Choose the type and volume, then save.",
+      "typeLabel": "Milk type",
+      "typeBreast": "Expressed breast milk",
+      "typeFormula": "Formula",
+      "volumeLabel": "Volume",
+      "presetsLabel": "Quick presets",
+      "presetLabel": "{{volume}} ml",
+      "save": "Save {{volume}} ml",
+      "saving": "Saving bottle...",
+      "saved": "Bottle {{volume}} ml saved",
+      "saveFailed": "The bottle was not saved. Try again.",
+      "noChildTitle": "No child profile yet",
+      "noChildBody": "A child profile is needed before logging a bottle."
+    }
+  },
+  "dateField": {
+    "placeholder": "Choose a date",
+    "choose": "Choose",
+    "confirm": "Use date",
+    "clear": "Clear date"
   }
 }

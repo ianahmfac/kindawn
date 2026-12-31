@@ -37,7 +37,7 @@ export function resolveRouteRedirect({
 
   if (authStatus === 'loading') return null;
   if (authStatus === 'unavailable' || authStatus === 'signedOut') {
-    return group === '(auth)' ? null : '/(auth)/sign-in';
+    return group === '(auth)' || group === 'auth' ? null : '/(auth)/sign-in';
   }
 
   if (onboardingStatus === 'loading') return null;

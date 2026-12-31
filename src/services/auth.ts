@@ -51,8 +51,12 @@ export type AuthClientLike = {
     }>;
     signInWithOtp(params: {
       email: string;
-      options?: { shouldCreateUser?: boolean };
+      options?: { shouldCreateUser?: boolean; emailRedirectTo?: string };
     }): Promise<{ error: AuthErrorLike | null }>;
+    exchangeCodeForSession(code: string): Promise<{
+      data: { session: SessionLike | null; user?: unknown };
+      error: AuthErrorLike | null;
+    }>;
     verifyOtp(params: { email: string; token: string; type: 'email' }): Promise<{
       data: { session: SessionLike | null; user?: unknown };
       error: AuthErrorLike | null;
@@ -227,6 +231,42 @@ export function createAuthService(deps: AuthServiceDeps) {
           token: trimmed,
           type: 'email',
         });
+        if (error) return err(mapAuthError(error, 'invalid_code'));
+        const session = mapSession(data.session);
+        return session ? ok(session) : err('invalid_code');
+      } catch {
+        return err('network');
+      }
+    },
+
+    async requestEmailLink(
+      email: string,
+      redirectTo: string,
+    ): Promise<Result<{ sent: true }, AuthErrorCode>> {
+      const normalized = normalizeEmail(email);
+      if (!isValidEmail(normalized)) return err('invalid_email');
+      if (!redirectTo) return err('unknown');
+      const clientResult = await clientOrError();
+      if (!clientResult.ok) return clientResult;
+      try {
+        const { error } = await clientResult.value.auth.signInWithOtp({
+          email: normalized,
+          options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
+        });
+        if (error) return err(mapAuthError(error));
+        return ok({ sent: true });
+      } catch {
+        return err('network');
+      }
+    },
+
+    async completeEmailLink(code: string): Promise<Result<AuthSession, AuthErrorCode>> {
+      const trimmed = code.trim();
+      if (!trimmed) return err('invalid_code');
+      const clientResult = await clientOrError();
+      if (!clientResult.ok) return clientResult;
+      try {
+        const { data, error } = await clientResult.value.auth.exchangeCodeForSession(trimmed);
         if (error) return err(mapAuthError(error, 'invalid_code'));
         const session = mapSession(data.session);
         return session ? ok(session) : err('invalid_code');

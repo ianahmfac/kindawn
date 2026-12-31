@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
+import { DateField } from '@/components/DateField';
 import { Field } from '@/components/Field';
 import { PressableScale } from '@/components/PressableScale';
 import { Screen } from '@/components/Screen';
@@ -36,6 +37,7 @@ export function ChildScreen() {
   const { session } = useSession();
   const timezone = useMemo(() => resolveDeviceTimeZone(), []);
   const [name, setName] = useState('');
+  const [maxBirthDate] = useState(() => new Date());
   const [birthDate, setBirthDate] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [sexForGrowth, setSexForGrowth] = useState<SexValue>('');
@@ -147,40 +149,32 @@ export function ChildScreen() {
         inputTestID="child-name-input"
       />
 
-      <Field
+      <DateField
         label={t('onboarding.child.birthLabel')}
         value={birthDate}
-        onChangeText={(value) => {
+        onChange={(value) => {
           setBirthDate(value);
           if (errors.birthDate) setErrors((current) => ({ ...current, birthDate: undefined }));
         }}
         placeholder={t('onboarding.child.birthPlaceholder')}
         helper={t('onboarding.child.birthHelper')}
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={10}
-        editable={!busy}
+        maximumDate={maxBirthDate}
         error={errors.birthDate ? t(`onboarding.errors.${errors.birthDate}`) : null}
-        testID="child-birth-date-field"
-        inputTestID="child-birth-date-input"
+        testID="child-birth-date"
       />
 
-      <Field
+      <DateField
         label={t('onboarding.child.dueLabel')}
         value={dueDate}
-        onChangeText={(value) => {
+        onChange={(value) => {
           setDueDate(value);
           if (errors.dueDate) setErrors((current) => ({ ...current, dueDate: undefined }));
         }}
         placeholder={t('onboarding.child.duePlaceholder')}
         helper={t('onboarding.child.dueHelper')}
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={10}
-        editable={!busy}
+        allowClear
         error={errors.dueDate ? t(`onboarding.errors.${errors.dueDate}`) : null}
-        testID="child-due-date-field"
-        inputTestID="child-due-date-input"
+        testID="child-due-date"
       />
 
       <View style={{ gap: spacing[2] }}>
